@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Food Cost Calcolatore</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+:root {
+  --red: #E8342A;
+  --dark: #1C1C1E;
+  --grey: #8E8E93;
+  --grey-l: #C7C7CC;
+  --bg: #F2F2F7;
+  --white: #FFFFFF;
+  --green: #34C759;
+  --orange: #FF9500;
+  --blue: #007AFF;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--dark);
+  min-height: 100vh;
+  max-width: 430px;
+  margin: 0 auto;
+  padding-bottom: 90px;
+}
+
+/* TOP BAR */
+.topbar {
+  background: var(--white);
+  padding: 16px 20px 0;
+  position: sticky; top: 0; z-index: 100;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+.topbar-title { font-size: 20px; font-weight: 900; color: var(--dark); padding-bottom: 0; }
+.topbar-title span { color: var(--red); }
+
+/* TAB BAR inside topbar */
+.tab-row {
+  display: flex; gap: 0;
+  margin-top: 12px;
+}
+.tab-btn {
+  flex: 1; background: none; border: none; cursor: pointer;
+  font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 700;
+  color: var(--grey); padding: 10px 4px;
+  border-bottom: 3px solid transparent;
+  transition: all .2s;
+}
+.tab-btn.active { color: var(--red); border-bottom-color: var(--red); }
+
+/* PAGES */
+.page { display: none; padding: 16px; }
+.page.active { display: block; }
+
+/* FORM */
+.card {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+}
+.card-title {
+  font-size: 11px; font-weight: 800; color: var(--grey);
+  text-transform: uppercase; letter-spacing: .5px;
+  margin-bottom: 12px;
+}
+.field { margin-bottom: 10px; }
+.field:last-child { margin-bottom: 0; }
+.field label { font-size: 12px; font-weight: 700; color: var(--grey); display: block; margin-bottom: 4px; }
+.field input, .field select {
+  width: 100%; background: var(--bg);
+  border: 1.5px solid transparent;
+  border-radius: 10px; padding: 11px 14px;
+  font-family: 'Nunito', sans-serif; font-size: 15px;
+  font-weight: 700; color: var(--dark); outline: none;
+  transition: border-color .2s;
+}
+.field input:focus, .field select:focus { border-color: var(--red); background: var(--white); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* RESULT GRID */
+.res-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.res-box {
+  background: var(--white); border-radius: 14px;
+  padding: 14px; text-align: center;
+  box-shadow: var(--shadow);
+}
+.res-box.r  { background: rgba(232,52,42,.07); }
+.res-box.g  { background: rgba(52,199,89,.07); }
+.res-box.b  { background: rgba(0,122,255,.07); }
+.res-box.o  { background: rgba(255,149,0,.07); }
+.res-val { font-size: 20px; font-weight: 900; color: var(--dark); line-height: 1.1; }
+.res-val.red   { color: var(--red); }
+.res-val.green { color: var(--green); }
+.res-val.blue  { color: var(--blue); }
+.res-val.orange{ color: var(--orange); }
+.res-lbl { font-size: 10px; font-weight: 700; color: var(--grey); text-transform: uppercase; letter-spacing: .3px; margin-top: 4px; }
+
+/* FC METER */
+.meter-wrap { margin-bottom: 14px; }
+.meter-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.meter-label { font-size: 13px; font-weight: 800; color: var(--dark); }
+.meter-val { font-size: 22px; font-weight: 900; }
+.meter-bg { height: 10px; background: var(--bg); border-radius: 5px; overflow: hidden; }
+.meter-bar { height: 100%; border-radius: 5px; transition: width .4s, background .3s; }
+.meter-ticks { display: flex; justify-content: space-between; font-size: 9px; font-weight: 700; color: var(--grey-l); margin-top: 3px; }
+
+/* DIVIDER ROW */
+.row-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--bg);
+  font-size: 13px;
+}
+.row-item:last-child { border-bottom: none; }
+.row-item .lbl { color: var(--grey); font-weight: 600; }
+.row-item .val { font-weight: 800; color: var(--dark); }
+.row-item .val.red   { color: var(--red); }
+.row-item .val.green { color: var(--green); }
+.row-item .val.blue  { color: var(--blue); }
+.row-item .val.orange{ color: var(--orange); }
+
+/* BEP dark card */
+.bep-card {
+  background: var(--dark); border-radius: 16px;
+  padding: 16px; margin-bottom: 14px; color: white;
+}
+.bep-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; opacity: .5; margin-bottom: 12px; }
+.bep-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.bep-box { background: rgba(255,255,255,.08); border-radius: 12px; padding: 12px; text-align: center; }
+.bep-val { font-size: 22px; font-weight: 900; }
+.bep-lbl { font-size: 9px; font-weight: 700; opacity: .55; text-transform: uppercase; letter-spacing: .3px; margin-top: 3px; }
+.bep-bar-bg { height: 8px; background: rgba(255,255,255,.12); border-radius: 4px; overflow: hidden; margin: 6px 0 4px; }
+.bep-bar { height: 100%; border-radius: 4px; transition: width .5s, background .3s; }
+.bep-footer { font-size: 11px; opacity: .4; margin-top: 8px; }
+
+/* RESULT BOTTOM (prezzo consigliato) */
+.price-result {
+  background: var(--dark); border-radius: 14px;
+  padding: 16px; text-align: center; margin-top: 4px;
+}
+.price-result .lbl { font-size: 11px; font-weight: 700; color: rgba(255,255,255,.5); text-transform: uppercase; letter-spacing: .5px; }
+.price-result .netto { font-size: 15px; font-weight: 800; color: rgba(255,255,255,.7); margin-top: 6px; }
+.price-result .lordo { font-size: 32px; font-weight: 900; color: var(--orange); line-height: 1.1; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-title">Food Cost <span>Pro</span></div>
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="showTab('calcolo',this)">⚡ Calcolo rapido</button>
+    <button class="tab-btn" onclick="showTab('prezzo',this)">🏷 Prezzo</button>
+    <button class="tab-btn" onclick="showTab('bep',this)">📍 Break Even</button>
+  </div>
+</div>
+
+<!-- ── TAB: CALCOLO RAPIDO ── -->
+<div id="tab-calcolo" class="page active">
+
+  <div class="card">
+    <div class="card-title">Inserisci i dati</div>
+    <div class="field">
+      <label>Costo ingredienti (€)</label>
+      <input type="number" id="ci" placeholder="0.00" step="0.01" inputmode="decimal" oninput="calc()">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Prezzo lordo (€ con IVA)</label>
+        <input type="number" id="pl" placeholder="0.00" step="0.01" inputmode="decimal" oninput="calc()">
+      </div>
+      <div class="field">
+        <label>Aliquota IVA</label>
+        <select id="iva" onchange="calc()">
+          <option value="4">4%</option>
+          <option value="10" selected>10%</option>
+          <option value="22">22%</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Prezzo netto (€)</label>
+        <input id="pn-out" readonly placeholder="—" style="background:rgba(0,122,255,.07);color:var(--blue)">
+      </div>
+      <div class="field">
+        <label>IVA applicata (€)</label>
+        <input id="iva-out" readonly placeholder="—" style="background:rgba(0,122,255,.07);color:var(--blue)">
+      </div>
+    </div>
+  </div>
+
+  <!-- meter -->
+  <div class="meter-wrap" id="meter-wrap" style="display:none">
+    <div class="meter-header">
+      <span class="meter-label">Food Cost</span>
+      <span class="meter-val" id="fc-big">—</span>
+    </div>
+    <div class="meter-bg"><div class="meter-bar" id="fc-bar"></div></div>
+    <div class="meter-ticks">
+      <span>0%</span>
+      <span style="color:var(--green)">Ottimo &lt;25%</span>
+      <span style="color:var(--orange)">25–35%</span>
+      <span style="color:var(--red)">&gt;35%</span>
+      <span>100%</span>
+    </div>
+  </div>
+
+  <div class="res-grid" id="res-grid" style="display:none">
+    <div class="res-box r"><div class="res-val red" id="r-fc">—</div><div class="res-lbl">Food Cost %</div></div>
+    <div class="res-box g"><div class="res-val green" id="r-mg">—</div><div class="res-lbl">Margine €</div></div>
+    <div class="res-box b"><div class="res-val blue" id="r-pn">—</div><div class="res-lbl">Prezzo netto</div></div>
+    <div class="res-box o"><div class="res-val orange" id="r-mgp">—</div><div class="res-lbl">Margine %</div></div>
+  </div>
+
+  <div class="card" id="breakdown-card" style="display:none">
+    <div class="card-title">Riepilogo</div>
+    <div class="row-item"><span class="lbl">Costo ingredienti</span><span class="val red" id="b-ci">—</span></div>
+    <div class="row-item"><span class="lbl">Prezzo netto</span><span class="val blue" id="b-pn">—</span></div>
+    <div class="row-item"><span class="lbl">IVA (€)</span><span class="val blue" id="b-iva">—</span></div>
+    <div class="row-item"><span class="lbl">Prezzo lordo</span><span class="val blue" id="b-pl">—</span></div>
+    <div class="row-item"><span class="lbl">Margine netto €</span><span class="val green" id="b-mg">—</span></div>
+    <div class="row-item"><span class="lbl">Margine netto %</span><span class="val green" id="b-mgp">—</span></div>
+    <div class="row-item"><span class="lbl">Moltiplicatore</span><span class="val" id="b-molt">—</span></div>
+  </div>
+
+</div>
+
+<!-- ── TAB: PREZZO CONSIGLIATO ── -->
+<div id="tab-prezzo" class="page">
+
+  <div class="card">
+    <div class="card-title">Calcola prezzo consigliato</div>
+    <div class="field">
+      <label>Costo ingredienti (€)</label>
+      <input type="number" id="pc-ci" placeholder="0.00" step="0.01" inputmode="decimal" oninput="priceCalc()">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Target Food Cost (%)</label>
+        <input type="number" id="pc-fc" value="30" step="1" inputmode="decimal" oninput="priceCalc()">
+      </div>
+      <div class="field">
+        <label>Aliquota IVA</label>
+        <select id="pc-iva" onchange="priceCalc()">
+          <option value="4">4%</option>
+          <option value="10" selected>10%</option>
+          <option value="22">22%</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Margine extra su costi fissi (€) — opzionale</label>
+      <input type="number" id="pc-cf" placeholder="0.00" step="0.01" inputmode="decimal" oninput="priceCalc()">
+    </div>
+  </div>
+
+  <div id="price-result-wrap" style="display:none">
+    <div class="price-result">
+      <div class="lbl">Prezzo consigliato</div>
+      <div class="netto" id="pc-netto-out">Netto: —</div>
+      <div class="lordo" id="pc-lordo-out">—</div>
+    </div>
+
+    <div style="height:14px"></div>
+
+    <div class="res-grid">
+      <div class="res-box r"><div class="res-val red" id="pc-fc-check">—</div><div class="res-lbl">FC verificato</div></div>
+      <div class="res-box g"><div class="res-val green" id="pc-mg-out">—</div><div class="res-lbl">Margine €</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Confronto prezzi a diversi FC target</div>
+      <div class="row-item"><span class="lbl">Con FC 20%</span><span class="val" id="cmp-20">—</span></div>
+      <div class="row-item"><span class="lbl">Con FC 25%</span><span class="val" id="cmp-25">—</span></div>
+      <div class="row-item"><span class="lbl">Con FC 30%</span><span class="val" id="cmp-30">—</span></div>
+      <div class="row-item"><span class="lbl">Con FC 35%</span><span class="val" id="cmp-35">—</span></div>
+      <div class="row-item"><span class="lbl">Con FC 40%</span><span class="val" id="cmp-40">—</span></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── TAB: BREAK EVEN ── -->
+<div id="tab-bep" class="page">
+
+  <div class="card">
+    <div class="card-title">Costi fissi mensili</div>
+    <div class="field">
+      <label>Totale costi fissi/mese (€)</label>
+      <input type="number" id="bep-cf" placeholder="es. 5000" step="1" inputmode="decimal" oninput="bepCalc()">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Giorni apertura/mese</label>
+        <input type="number" id="bep-giorni" value="26" min="1" max="31" oninput="bepCalc()">
+      </div>
+      <div class="field">
+        <label>Ore lavoro/giorno</label>
+        <input type="number" id="bep-ore" value="8" min="1" step=".5" oninput="bepCalc()">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Dati del menu</div>
+    <div class="row2">
+      <div class="field">
+        <label>Prezzo medio coperto (€)</label>
+        <input type="number" id="bep-prezzo" placeholder="es. 22.00" step="0.01" inputmode="decimal" oninput="bepCalc()">
+      </div>
+      <div class="field">
+        <label>Food Cost medio (%)</label>
+        <input type="number" id="bep-fc" value="30" step="1" inputmode="decimal" oninput="bepCalc()">
+      </div>
+    </div>
+    <div class="field">
+      <label>Coperti stimati/mese (per stato attuale)</label>
+      <input type="number" id="bep-coperti-stim" placeholder="es. 500" oninput="bepCalc()">
+    </div>
+  </div>
+
+  <!-- BEP risultati -->
+  <div class="bep-card" id="bep-result-card" style="display:none">
+    <div class="bep-title">📍 Break Even Point</div>
+    <div class="bep-grid">
+      <div class="bep-box">
+        <div class="bep-val" style="color:#FF9500" id="bep-cop">—</div>
+        <div class="bep-lbl">Coperti/mese</div>
+      </div>
+      <div class="bep-box">
+        <div class="bep-val" style="color:#34C759" id="bep-fatt">—</div>
+        <div class="bep-lbl">Fatturato min.</div>
+      </div>
+      <div class="bep-box">
+        <div class="bep-val" style="color:#007AFF" id="bep-giorno">—</div>
+        <div class="bep-lbl">Coperti/giorno</div>
+      </div>
+      <div class="bep-box">
+        <div class="bep-val" style="color:#FF4A3F" id="bep-mcu">—</div>
+        <div class="bep-lbl">Marg. contrib./cop.</div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;opacity:.7;margin-bottom:5px">
+      <span>Attuale: <span id="bep-stim-lbl">—</span> coperti</span>
+      <span id="bep-status" style="color:#FF9500">—</span>
+    </div>
+    <div class="bep-bar-bg"><div class="bep-bar" id="bep-bar"></div></div>
+    <div style="display:flex;justify-content:flex-end;font-size:10px;opacity:.35;margin-top:3px">
+      <span id="bep-bar-lbl"></span>
+    </div>
+    <div class="bep-footer">Formula: Costi fissi ÷ (prezzo netto × (1 – FC%))</div>
+  </div>
+
+  <!-- Simulatore -->
+  <div class="card">
+    <div class="card-title">🧮 Simulatore mensile</div>
+    <div class="row2">
+      <div class="field">
+        <label>Coperti al giorno</label>
+        <input type="number" id="sim-cop" placeholder="es. 40" oninput="simCalc()">
+      </div>
+      <div class="field">
+        <label>Scontrino medio (€)</label>
+        <input type="number" id="sim-sco" placeholder="es. 25" step="0.01" inputmode="decimal" oninput="simCalc()">
+      </div>
+    </div>
+    <div class="field">
+      <label>Food Cost medio (%)</label>
+      <input type="number" id="sim-fc" value="30" step="1" inputmode="decimal" oninput="simCalc()">
+    </div>
+
+    <div id="sim-result" style="display:none;margin-top:10px">
+      <div class="row-item"><span class="lbl">Fatturato mensile</span><span class="val" id="sim-fatt">—</span></div>
+      <div class="row-item"><span class="lbl">Costo variabile</span><span class="val red" id="sim-cv">—</span></div>
+      <div class="row-item"><span class="lbl">Margine di contribuzione</span><span class="val" id="sim-mc">—</span></div>
+      <div class="row-item"><span class="lbl">Costi fissi/mese</span><span class="val blue" id="sim-cf-out">—</span></div>
+      <div style="border-top:2px solid var(--bg);margin-top:8px;padding-top:10px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:14px;font-weight:800">Risultato mensile</span>
+        <span style="font-size:22px;font-weight:900" id="sim-ris">—</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Riferimento settore</div>
+    <div class="row-item"><span class="lbl">Fine dining</span><span class="val">FC 20–28%</span></div>
+    <div class="row-item"><span class="lbl">Trattoria</span><span class="val">FC 28–35%</span></div>
+    <div class="row-item"><span class="lbl">Pizzeria</span><span class="val">FC 30–38%</span></div>
+    <div class="row-item"><span class="lbl">Bar / Bevande</span><span class="val">FC 18–25%</span></div>
+  </div>
+
+</div>
+
+<script>
+function showTab(name, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function fcColor(fc){ return fc<25?'var(--green)':fc<=35?'var(--orange)':'var(--red)'; }
+function fmt(n){ return n!=null?'€'+n.toFixed(2):'—'; }
+
+// ── CALCOLO RAPIDO ──
+function calc(){
+  const ci=parseFloat(document.getElementById('ci').value);
+  const pl=parseFloat(document.getElementById('pl').value);
+  const ivaP=parseFloat(document.getElementById('iva').value)||10;
+  const ivaR=ivaP/100;
+
+  const haspl=pl>0;
+  const pn=haspl?pl/(1+ivaR):null;
+  const ivaE=haspl?pl-pn:null;
+
+  document.getElementById('pn-out').value = pn!=null?pn.toFixed(2):'';
+  document.getElementById('iva-out').value = ivaE!=null?ivaE.toFixed(2):'';
+
+  const show = haspl && ci>0;
+  document.getElementById('meter-wrap').style.display = haspl?'block':'none';
+  document.getElementById('res-grid').style.display = show?'grid':'none';
+  document.getElementById('breakdown-card').style.display = show?'block':'none';
+
+  if(!haspl) return;
+
+  const fc = ci>0&&pn>0?(ci/pn)*100:null;
+  const mg = pn!=null&&ci>0?pn-ci:null;
+  const mgp= mg!=null&&pn>0?(mg/pn)*100:null;
+  const molt= ci>0&&pl>0?pl/ci:null;
+
+  // meter
+  const bar=document.getElementById('fc-bar');
+  const big=document.getElementById('fc-big');
+  if(fc!=null){
+    bar.style.width=Math.min(fc,100)+'%';
+    bar.style.background=fcColor(fc);
+    big.textContent=fc.toFixed(1)+'%';
+    big.style.color=fcColor(fc);
+  } else {
+    bar.style.width='0%';
+    big.textContent='—';
+    big.style.color='var(--grey)';
+  }
+
+  if(show){
+    const el=document.getElementById('r-fc');
+    el.textContent=fc.toFixed(1)+'%'; el.style.color=fcColor(fc);
+    document.getElementById('r-mg').textContent=fmt(mg);
+    document.getElementById('r-pn').textContent=fmt(pn);
+    document.getElementById('r-mgp').textContent=mgp!=null?mgp.toFixed(1)+'%':'—';
+
+    document.getElementById('b-ci').textContent=fmt(ci);
+    document.getElementById('b-pn').textContent=fmt(pn);
+    document.getElementById('b-iva').textContent=fmt(ivaE);
+    document.getElementById('b-pl').textContent=fmt(pl);
+    document.getElementById('b-mg').textContent=fmt(mg);
+    document.getElementById('b-mgp').textContent=mgp!=null?mgp.toFixed(1)+'%':'—';
+    document.getElementById('b-molt').textContent=molt!=null?molt.toFixed(2)+'x':'—';
+  }
+}
+
+// ── PREZZO CONSIGLIATO ──
+function priceCalc(){
+  const ci=parseFloat(document.getElementById('pc-ci').value)||0;
+  const fcT=(parseFloat(document.getElementById('pc-fc').value)||30)/100;
+  const ivaR=(parseFloat(document.getElementById('pc-iva').value)||10)/100;
+  const cfExtra=parseFloat(document.getElementById('pc-cf').value)||0;
+
+  const wrap=document.getElementById('price-result-wrap');
+  if(!ci){wrap.style.display='none';return;}
+  wrap.style.display='block';
+
+  const pnetto=(ci+cfExtra)/fcT;
+  const plordo=pnetto*(1+ivaR);
+  const mg=pnetto-ci-cfExtra;
+  const fcCheck=(ci/pnetto)*100;
+
+  document.getElementById('pc-netto-out').textContent='Netto: '+fmt(pnetto);
+  document.getElementById('pc-lordo-out').textContent=fmt(plordo);
+  const fcel=document.getElementById('pc-fc-check');
+  fcel.textContent=fcCheck.toFixed(1)+'%'; fcel.style.color=fcColor(fcCheck);
+  document.getElementById('pc-mg-out').textContent=fmt(mg);
+
+  [20,25,30,35,40].forEach(t=>{
+    const pn2=ci/(t/100);
+    document.getElementById('cmp-'+t).textContent=fmt(pn2*(1+ivaR))+' lordo';
+  });
+}
+
+// ── BREAK EVEN ──
+function bepCalc(){
+  const cf=parseFloat(document.getElementById('bep-cf').value)||0;
+  const giorni=parseFloat(document.getElementById('bep-giorni').value)||26;
+  const ore=parseFloat(document.getElementById('bep-ore').value)||8;
+  const prezzo=parseFloat(document.getElementById('bep-prezzo').value)||0;
+  const fcP=(parseFloat(document.getElementById('bep-fc').value)||30)/100;
+  const copStim=parseInt(document.getElementById('bep-coperti-stim').value)||0;
+
+  const card=document.getElementById('bep-result-card');
+  if(!cf||!prezzo){card.style.display='none'; simCalc(); return;}
+  card.style.display='block';
+
+  // Margine contribuzione unitario = prezzo_netto * (1 - FC%)
+  // Usiamo prezzo lordo come scontrino medio (FC% applicato su netto)
+  // prezzo netto ≈ prezzo / 1.1 (approssimazione senza IVA specifica)
+  const pNetto=prezzo/1.10;
+  const mcu=pNetto*(1-fcP);
+  const bepCop=mcu>0?Math.ceil(cf/mcu):null;
+  const bepFatt=bepCop?bepCop*prezzo:null;
+  const bepGiorno=bepCop?Math.ceil(bepCop/giorni):null;
+
+  if(bepCop){
+    document.getElementById('bep-cop').textContent=bepCop.toLocaleString('it-IT');
+    document.getElementById('bep-fatt').textContent=bepFatt?'€'+Math.ceil(bepFatt).toLocaleString('it-IT'):'—';
+    document.getElementById('bep-giorno').textContent=bepGiorno;
+    document.getElementById('bep-mcu').textContent='€'+mcu.toFixed(2);
+
+    const stim=copStim||bepCop;
+    document.getElementById('bep-stim-lbl').textContent=stim.toLocaleString('it-IT');
+    const pct=Math.min((stim/bepCop)*100,100);
+    const over=stim>=bepCop;
+    const bar=document.getElementById('bep-bar');
+    bar.style.width=pct+'%';
+    bar.style.background=over?'#34C759':'#FF9500';
+    const s=document.getElementById('bep-status');
+    s.textContent=over?'✅ In utile +'+( stim-bepCop)+' cop.':'⚠️ Mancano '+(bepCop-stim)+' cop.';
+    s.style.color=over?'#34C759':'#FF9500';
+    document.getElementById('bep-bar-lbl').textContent='BEP: '+bepCop.toLocaleString('it-IT')+' cop.';
+  }
+  simCalc();
+}
+
+function simCalc(){
+  const cop=parseFloat(document.getElementById('sim-cop').value)||0;
+  const sco=parseFloat(document.getElementById('sim-sco').value)||0;
+  const fc=(parseFloat(document.getElementById('sim-fc').value)||30)/100;
+  const cf=parseFloat(document.getElementById('bep-cf').value)||0;
+  const giorni=parseFloat(document.getElementById('bep-giorni').value)||26;
+
+  document.getElementById('sim-cf-out').textContent='€'+cf.toFixed(2);
+
+  const res=document.getElementById('sim-result');
+  if(!cop||!sco){res.style.display='none';return;}
+  res.style.display='block';
+
+  const fatt=cop*giorni*sco;
+  const cv=fatt*fc;
+  const mc=fatt-cv;
+  const ris=mc-cf;
+
+  document.getElementById('sim-fatt').textContent='€'+fatt.toFixed(0);
+  document.getElementById('sim-cv').textContent='€'+cv.toFixed(0);
+  document.getElementById('sim-mc').textContent='€'+mc.toFixed(0);
+  const el=document.getElementById('sim-ris');
+  el.textContent=(ris>=0?'+ ':'- ')+'€'+Math.abs(ris).toFixed(0);
+  el.style.color=ris>=0?'var(--green)':'var(--red)';
+}
+</script>
+</body>
+</html>
